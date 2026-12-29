@@ -1,0 +1,1 @@
+window.FAMILY_CONFIG={"url":"https://kdsyxnvgokwbeqatxrbp.supabase.co","key":"sb_publishable_U8GKiY9-UdCyvnpuK6ZgiA_M2Js-B-a"};
