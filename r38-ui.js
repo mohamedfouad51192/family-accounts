@@ -36,6 +36,7 @@ const css = `
 .r38-summary .r38-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--r38-muted)}
 .r38-summary .r38-legend span::before{content:'';display:inline-block;width:8px;height:8px;border-radius:2px;margin-inline-end:5px;background:#16847c}
 .r38-summary .r38-legend span+span::before{background:#7995aa}
+.r38-entrytools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.r38-entrytools button{min-height:44px;font-size:13px}.r38-duplicate{padding:9px 12px;color:#79500a;background:#fff4d9;border:1px solid #efd69e;border-radius:8px;margin:8px 0}
 @media(min-width:900px){
 .fa-r38 main{grid-template-columns:236px minmax(0,1fr);gap:18px;padding:20px}
 .fa-r38 #nav{background:#173d50;padding:11px;gap:3px;max-height:calc(100dvh - 30px);overflow-y:auto}
@@ -73,7 +74,7 @@ const css = `
 .r38-summary{margin:10px}
 }
 }
-@media print{.r38-bottom,.r38-shortcuts,.r38-group,.r38-summary{display:none!important}}
+@media print{.r38-bottom,.r38-shortcuts,.r38-group,.r38-summary,.r38-entrytools,.r38-duplicate{display:none!important}}
 `;
 const groups = [
  ['الرئيسية والحركات',['home','entry']],
@@ -114,9 +115,30 @@ function install(d){
  for(const [name,keys] of groups)add(name,orig.filter(b=>keys.includes(getKey(b))));
  add('أقسام أخرى',orig.filter(b=>!seen.has(b)));nav.append(frag);
  }
+ function entryTools(){
+ const form=d.getElementById('v57form'),body=d.getElementById('v57body');if(!form||!body)return;
+ if(!d.getElementById('r38-entrytools')){
+  const openTool=func=>{const native=[...d.querySelectorAll('#phoneTools button')].find(b=>b.textContent.trim()==='مراجعة وإدارة النظام');if(!native)return;native.click();d.querySelector('#r54dialog button[onclick="'+func+'()"]')?.click()};
+  const bar=d.createElement('div');bar.id='r38-entrytools';bar.className='r38-entrytools noprint reportcontrols';
+  bar.append(button(d,'الحركات المفضلة',()=>openTool('v756FavoritesUI')),button(d,'مستندات الحركات',()=>openTool('v756AttachUI')));form.before(bar);
+ }
+ // Advisory only: identical completed rows in the current unsaved batch. It does not block submission.
+ const seen=new Set();let repeated=false;
+ for(const row of body.rows){
+  const amount=row.querySelector('[data-k=amount]'),note=row.querySelector('[data-k=note]');
+  if(!(Number(amount?.value)>0)||!note?.value.trim())continue;
+  const controls=[...row.querySelectorAll('input[data-k],select[data-k],textarea[data-k]')].filter(el=>!el.disabled);
+  const signature=JSON.stringify(controls.map(el=>[el.dataset.k,el.type==='checkbox'?el.checked:el.value.trim()]));
+  if(seen.has(signature)){repeated=true;break}seen.add(signature);
+ }
+ let hint=d.getElementById('r38-duplicate');
+ if(repeated&&!hint){hint=d.createElement('p');hint.id='r38-duplicate';hint.className='r38-duplicate noprint reportcontrols';hint.setAttribute('role','status');hint.textContent='تنبيه: توجد حركة مطابقة في الدفعة الحالية. راجعها قبل الحفظ.';form.querySelector('#v57summary')?.before(hint)}
+ else if(!repeated&&hint)hint.remove();
+ }
+ view.addEventListener('input',entryTools,true);view.addEventListener('change',entryTools,true);
  function sync(){
  if(!d.body.contains(nav)||!d.body.contains(view)){bottom.remove();shortcuts.remove();mobileTheme.remove();observer.disconnect();return}
- arrange();view.querySelectorAll('#v57body input[type=number]').forEach(el=>{if(!el.inputMode)el.inputMode=el.step==='1'?'numeric':'decimal'});const active=getKey(nav.querySelector('button.nav.active')||d.createElement('button'));
+ arrange();entryTools();view.querySelectorAll('#v57body input[type=number]').forEach(el=>{if(!el.inputMode)el.inputMode=el.step==='1'?'numeric':'decimal'});const active=getKey(nav.querySelector('button.nav.active')||d.createElement('button'));
  bottom.querySelectorAll('button').forEach(b=>{if(b.dataset.key===active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
  // Chart only compares the two balances already rendered by the approved dashboard.
  const previous=d.getElementById('r38-summary');
