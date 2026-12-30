@@ -133,14 +133,14 @@ function install(d){
  const filterTables=new Map();
  function recentTools(){
   for(const [table,bar] of filterTables)if(!view.contains(table)){bar.remove();filterTables.delete(table)}
-  for(const table of view.querySelectorAll('.rc3recent table,table:has(.r42mov)')){
-   for(const b of table.querySelectorAll('button[onclick="editMovement(this.dataset.id)"]')){
+  for(const table of view.querySelectorAll('.rc3recent table,table:has(.r42mov),table:has(.rc7rActions)')){
+   for(const b of table.querySelectorAll('button[onclick="editMovement(this.dataset.id)"],button[onclick="rc7rEdit(this.dataset.id)"]')){
     if(b.parentElement.querySelector('.r40-attachment')||!b.dataset.id)continue;
     const attach=button(d,'مستندات',()=>openTool('v756AttachUI',b.dataset.id),'small r40-attachment noprint reportcontrols');b.after(attach);
    }
    if(table.dataset.r40Ready||!table.tHead||!table.tBodies.length)continue;table.dataset.r40Ready='1';
    const wrap=table.parentElement,rows=[...table.tBodies[0].rows];
-   const ti=[...table.tHead.rows[0].cells].findIndex(c=>['النوع','نوع الحركة'].includes(c.textContent.trim()));if(ti<0)return;
+   const ti=[...table.tHead.rows[0].cells].findIndex(c=>['النوع','نوع الحركة'].includes(c.textContent.trim()));if(ti<0)continue;
    const bar=d.createElement('div');bar.className='r40-tools r40-recent-filter noprint reportcontrols';
    const q=d.createElement('input');q.type='search';q.lang='ar';q.dir='rtl';q.placeholder='تصفية الحركات المعروضة';q.setAttribute('aria-label',q.placeholder);
    const type=d.createElement('select');type.setAttribute('aria-label','نوع الحركة');const option=(label,val)=>{const o=d.createElement('option');o.textContent=label;o.value=val;type.append(o)};
