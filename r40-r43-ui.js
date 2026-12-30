@@ -37,7 +37,7 @@ const css = `
 .r38-summary .r38-legend span::before{content:'';display:inline-block;width:8px;height:8px;border-radius:2px;margin-inline-end:5px;background:#16847c}
 .r38-summary .r38-legend span+span::before{background:#7995aa}
 .r38-entrytools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.r38-entrytools button{min-height:44px;font-size:13px}.r38-duplicate{padding:9px 12px;color:#79500a;background:#fff4d9;border:1px solid #efd69e;border-radius:8px;margin:8px 0}
-.r40-tools{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;align-items:center}.r40-tools input,.r40-tools select{width:auto;min-width:0;max-width:100%}.r40-hidden{display:none!important}.r40-camera{display:block;margin:8px 0}.r40-camera input{max-width:100%}.r40-attachment{margin:3px}.r40-recent-filter{padding:8px 0}.r40-recent-filter input{flex:1;min-width:120px}
+.r40-tools{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;align-items:center}.r40-tools input,.r40-tools select{width:auto;min-width:0;max-width:100%}.fa-r38 #view table tbody tr.r40-hidden{display:none!important}.r40-camera{display:block;margin:8px 0}.r40-camera input{max-width:100%}.r40-attachment{margin:3px}.r40-recent-filter{padding:8px 0}.r40-recent-filter input{flex:1;min-width:120px}
 @media(min-width:900px){
 .fa-r38 main{grid-template-columns:236px minmax(0,1fr);gap:18px;padding:20px}
 .fa-r38 #nav{background:#173d50;padding:11px;gap:3px;max-height:calc(100dvh - 30px);overflow-y:auto}
