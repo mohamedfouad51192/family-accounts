@@ -1,0 +1,133 @@
+/* R38 presentation only: no network, RPC, stored financial data or accounting changes. */
+(() => {
+'use strict';
+const css = `
+@media screen {
+:root.fa-r38{--r38-bg:#edf3f5;--r38-panel:#fff;--r38-text:#193446;--r38-muted:#587083;--r38-line:#d6e2e8;--r38-accent:#176c70;--r38-soft:#e5f2f1;--r38-head:#123747;--r38-hover:#eff7f7}
+:root.fa-r38[data-r38-theme=dark]{--r38-bg:#142731;--r38-panel:#1e3643;--r38-text:#eff6f8;--r38-muted:#b9ccd5;--r38-line:#47616d;--r38-accent:#80dfd1;--r38-soft:#264c50;--r38-head:#102b39;--r38-hover:#2b4653}
+.fa-r38 body{background:var(--r38-bg);color:var(--r38-text);font-family:system-ui,-apple-system,Tahoma,Arial,sans-serif}
+.fa-r38 body>header{background:var(--r38-head);border-bottom:1px solid #ffffff24;box-shadow:none}
+.fa-r38 main{max-width:1600px;min-width:0}
+.fa-r38 #view{min-width:0}
+.fa-r38 #view .card,.fa-r38 #view .tile{background:var(--r38-panel);border-color:var(--r38-line);border-radius:13px;box-shadow:0 2px 9px #102e4107}
+.fa-r38 #view h2{font-size:19px;color:var(--r38-text);line-height:1.5}
+.fa-r38 #view .big{font-weight:750;letter-spacing:-.025em;font-variant-numeric:tabular-nums;color:var(--r38-accent);overflow-wrap:anywhere}
+.fa-r38 #view .muted,.fa-r38 #view .subline{color:var(--r38-muted)}
+.fa-r38[data-r38-theme=dark] #view .negative{color:#ffb0a9}.fa-r38[data-r38-theme=dark] #view .positive{color:#9ae8be}
+.fa-r38 #view .grid{gap:12px}
+.fa-r38 #view .wrap{max-width:100%;min-width:0}
+.fa-r38 #view table:not(.v57table) th{background:var(--r38-soft);color:var(--r38-text);font-weight:700}
+.fa-r38 #view table:not(.v57table) :is(th,td){border-color:var(--r38-line);font-variant-numeric:tabular-nums}
+.fa-r38 #view table:not(.v57table) tr.r38-selected>td{outline:2px solid #1a8d91;outline-offset:-2px}
+.fa-r38 #view :is(input,select,textarea):not([type=checkbox]):not([type=radio]){color:var(--r38-text);background:var(--r38-panel);border-color:var(--r38-line)}
+.fa-r38 #view button:not(.primary):not(.danger):not(.m31brief){border:1px solid var(--r38-line)}
+.fa-r38 #nav .r38-group{font-size:11px;font-weight:750;color:#aed0db;padding:10px 9px 1px;line-height:1.5}
+.fa-r38 #nav .nav{border-radius:8px;line-height:1.6}
+.fa-r38 #nav .nav.active{background:#187a7b;color:white}
+.fa-r38 #nav .nav:focus-visible,.r38-bottom button:focus-visible,.r38-shortcuts button:focus-visible{outline:3px solid #55bfb6;outline-offset:2px}
+.r38-bottom{display:none}
+.r38-shortcuts{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.r38-shortcuts button{background:#285467;color:#fff;min-height:40px;white-space:nowrap;font-size:13px}
+.r38-shortcuts .r38-new{background:#176e72;color:white}
+.r38-summary{grid-column:2;min-width:0;padding:15px 18px;border:1px solid var(--r38-line);border-radius:13px;background:var(--r38-panel);margin:0 0 16px}
+.r38-summary h2{font-size:16px;margin-bottom:10px}
+.r38-summary .r38-meter{display:flex;height:12px;overflow:hidden;border-radius:10px;background:var(--r38-line);margin:10px 0}
+.r38-summary .r38-meter span:first-child{background:#16847c}.r38-summary .r38-meter span:last-child{background:#7995aa}
+.r38-summary .r38-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--r38-muted)}
+.r38-summary .r38-legend span::before{content:'';display:inline-block;width:8px;height:8px;border-radius:2px;margin-inline-end:5px;background:#16847c}
+.r38-summary .r38-legend span+span::before{background:#7995aa}
+@media(min-width:900px){
+.fa-r38 main{grid-template-columns:236px minmax(0,1fr);gap:18px;padding:20px}
+.fa-r38 #nav{background:#173d50;padding:11px;gap:3px;max-height:calc(100dvh - 30px);overflow-y:auto}
+.fa-r38 #nav .nav{padding:9px 12px;font-size:14px}
+.fa-r38 #view table:not(.v57table) thead th{position:sticky;top:0;z-index:1}
+.fa-r38 body>header{flex-wrap:wrap;gap:8px;padding:12px 24px}
+}
+@media(max-width:899px){
+.fa-r38 body{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+.fa-r38 main{padding:10px}
+.fa-r38 #view .card{padding:12px}
+.fa-r38 #view .tile{padding:13px;min-width:0}
+.fa-r38 #view .grid{gap:9px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fa-r38 #view .big{font-size:clamp(16px,4.4vw,23px)}
+.fa-r38 #view #faHome .faBar input{min-width:0}
+.fa-r38 #view :is(input,select,textarea):not([type=checkbox]):not([type=radio]){font-size:16px}
+.fa-r38 #nav.phoneOpen .r38-group{grid-column:1/-1;color:var(--r38-muted);padding:8px 3px 0}
+.fa-r38 #nav.phoneOpen .nav{background:var(--r38-panel);color:var(--r38-text);border:1px solid var(--r38-line)}
+.fa-r38 #nav.phoneOpen .nav.active{background:#176c70;color:#fff}
+.r38-shortcuts{display:none}
+.r38-bottom{position:fixed;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));inset:auto 0 0;z-index:80;background:var(--r38-panel);border-top:1px solid var(--r38-line);padding:5px 4px calc(5px + env(safe-area-inset-bottom));gap:2px;box-shadow:0 -4px 18px #12374712}
+.r38-bottom button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:5px 1px;min-height:50px;font-size:11px;line-height:1.2;color:var(--r38-text);background:transparent;border:0;border-radius:9px;font-weight:650;white-space:normal}
+.r38-bottom button .r38-symbol{font-size:21px;line-height:21px;font-weight:500}
+.r38-bottom button[aria-current=page]{background:var(--r38-soft);color:var(--r38-accent)}
+.r38-bottom button.r38-new{color:#fff;background:#176c70}
+.fa-r38 #view .stickybar{bottom:69px}
+.r38-summary{margin:10px}
+}
+}
+@media print{.r38-bottom,.r38-shortcuts,.r38-group,.r38-summary{display:none!important}}
+`;
+const groups = [
+ ['الرئيسية والحركات',['home','entry']],
+ ['الحسابات والسيولة',['accounts','people','external']],
+ ['الديون والالتزامات',['loans','obligations','zakat']],
+ ['العقارات والإيجارات',['rents','investment','lands','farms']],
+ ['الأصول الأخرى',['gold','fx']]
+];
+const button=(d,label,fn,cls='')=>{const b=d.createElement('button');b.type='button';b.textContent=label;b.className=cls;b.addEventListener('click',fn);return b};
+function install(d){
+ if(!d?.body||!d.getElementById('nav')||!d.getElementById('view')||d.documentElement.classList.contains('fa-r38'))return;
+ d.documentElement.classList.add('fa-r38');
+ const st=d.createElement('style');st.textContent=css;d.head.append(st);
+ const nav=d.getElementById('nav'),view=d.getElementById('view');
+ const getKey=b=>b.getAttribute('onclick')?.match(/\bgo\(['"]([^'"]+)['"]\)/)?.[1];
+ const action=k=>{const target=[...nav.querySelectorAll('button.nav')].find(b=>getKey(b)===k);if(target)target.click()};
+ const tool=fn=>{const target=[...d.querySelectorAll('#phoneTools button,#phoneBar button')].find(b=>b.getAttribute('onclick')===fn);if(target)target.click()};
+ const header=d.querySelector('body>header');
+ const shortcuts=d.createElement('div');shortcuts.className='r38-shortcuts noprint';
+ const theme=()=>{const on=d.documentElement.dataset.r38Theme!=='dark';d.documentElement.dataset.r38Theme=on?'dark':'light';themeBtn.textContent=on?'الوضع الفاتح':'الوضع الليلي'};
+ shortcuts.append(button(d,'＋ حركة جديدة',()=>action('entry'),'r38-new'),button(d,'مركز التقارير',()=>tool('v742MailCenter()')),button(d,'كشف أخ',()=>tool('faBook()')));
+ const themeBtn=button(d,'الوضع الليلي',theme);shortcuts.append(themeBtn);header?.append(shortcuts);
+ const mobileTheme=button(d,'الوضع الليلي',()=>{theme();mobileTheme.textContent=themeBtn.textContent});d.getElementById('phoneTools')?.append(mobileTheme);
+ const bottom=d.createElement('nav');bottom.className='r38-bottom noprint';bottom.setAttribute('aria-label','التنقل السريع');
+ for(const [key,sym,label,fn] of [['home','⌂','الرئيسية',()=>action('home')],['entry','＋','حركة',()=>action('entry')],['accounts','▤','الحسابات',()=>action('accounts')],['reports','▧','التقارير',()=>tool('v742MailCenter()')],['more','☰','الأقسام',()=>{d.querySelector('#phoneBar [aria-controls=nav]')?.click();if(nav.classList.contains('phoneOpen'))nav.scrollIntoView({block:'start',behavior:'auto'})}]]){
+ const b=button(d,'',fn,key==='entry'?'r38-new':'');b.dataset.key=key;b.setAttribute('aria-label',label);const i=d.createElement('span');i.className='r38-symbol';i.textContent=sym;i.setAttribute('aria-hidden','true');b.append(i,d.createTextNode(label));bottom.append(b);
+ }d.body.append(bottom);
+ // Keep every native button and its original handler; only group and reorder siblings.
+ function arrange(){
+ const orig=[...nav.querySelectorAll('button.nav')];if(!orig.length)return;
+ if(nav.querySelector('.r38-group'))return;
+ const frag=d.createDocumentFragment(),seen=new Set();
+ const add=(name,list)=>{if(!list.length)return;const h=d.createElement('div');h.className='r38-group noprint';h.textContent=name;frag.append(h,...list);list.forEach(b=>seen.add(b))};
+ for(const [name,keys] of groups)add(name,orig.filter(b=>keys.includes(getKey(b))));
+ add('أقسام أخرى',orig.filter(b=>!seen.has(b)));nav.append(frag);
+ }
+ function sync(){
+ if(!d.body.contains(nav)||!d.body.contains(view)){bottom.remove();shortcuts.remove();observer.disconnect();return}
+ arrange();const active=getKey(nav.querySelector('button.nav.active')||d.createElement('button'));
+ bottom.querySelectorAll('button').forEach(b=>{if(b.dataset.key===active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+ // Chart only compares the two balances already rendered by the approved dashboard.
+ const previous=d.getElementById('r38-summary');
+ if(active!=='home'){previous?.remove();return}
+ const tiles=[...view.querySelectorAll('.tile')];
+ const pick=label=>tiles.find(t=>t.querySelector('.muted')?.textContent.trim()===label)?.querySelector('.big')?.textContent.trim();
+ const a=pick('السيولة المتاحة'),b=pick('الأرصدة المقيدة');
+ const parse=x=>{if(!x)return NaN;const y=x.replace(/ج\.?\s*م\.?|EGP|[,\s\u200e\u200f]/g,'');return /^\d+(\.\d+)?$/.test(y)?Number(y):NaN};
+ const x=parse(a),y=parse(b);if(!Number.isFinite(x+y)||x+y<=0){previous?.remove();return}
+ const signature=a+'|'+b;if(previous?.dataset.signature===signature)return;previous?.remove();
+ const box=d.createElement('section');box.id='r38-summary';box.className='r38-summary noprint';box.dataset.signature=signature;
+ const h=d.createElement('h2');h.textContent='توزيع السيولة والأرصدة المقيدة';
+ const bar=d.createElement('div');bar.className='r38-meter';bar.setAttribute('role','img');bar.setAttribute('aria-label','السيولة '+a+'، والأرصدة المقيدة '+b);
+ for(const n of [x,y]){const s=d.createElement('span');s.style.width=(n/(x+y)*100)+'%';bar.append(s)}
+ const leg=d.createElement('div');leg.className='r38-legend';for(const label of ['السيولة المتاحة: '+a,'الأرصدة المقيدة: '+b]){const s=d.createElement('span');s.textContent=label;leg.append(s)}
+ box.append(h,bar,leg);view.after(box);
+ }
+ const observer=new MutationObserver(()=>sync());
+ observer.observe(nav,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+ observer.observe(view,{childList:true,subtree:true,characterData:true});
+ d.addEventListener('click',e=>{const row=e.target.closest('#view table:not(.v57table) tbody tr');if(!row||e.target.closest('button,a,input,select,textarea,label'))return;view.querySelectorAll('.r38-selected').forEach(r=>r.classList.remove('r38-selected'));row.classList.add('r38-selected')});
+ sync();
+}
+const frame=document.getElementById('legacy');
+if(frame){frame.addEventListener('load',()=>{try{install(frame.contentDocument)}catch(e){console.warn('R38 presentation unavailable')}});try{install(frame.contentDocument)}catch(e){}}
+})();
