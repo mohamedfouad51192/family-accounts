@@ -130,23 +130,24 @@ function install(d){
   });
   file.parentElement.after(label,status);
  }
+ const filterTables=new Map();
  function recentTools(){
-  for(const bar of view.querySelectorAll('.r40-recent-filter'))if(!bar.nextElementSibling?.matches('.rc3recent'))bar.remove();
-  const history=[...view.querySelectorAll('h2')].some(h=>h.textContent.trim()==='سجل الحركات');
-  for(const table of view.querySelectorAll(history?'table':'.rc3recent table')){
+  for(const [table,bar] of filterTables)if(!view.contains(table)){bar.remove();filterTables.delete(table)}
+  for(const table of view.querySelectorAll('.rc3recent table,table:has(.r42mov)')){
    for(const b of table.querySelectorAll('button[onclick="editMovement(this.dataset.id)"]')){
     if(b.parentElement.querySelector('.r40-attachment')||!b.dataset.id)continue;
     const attach=button(d,'مستندات',()=>openTool('v756AttachUI',b.dataset.id),'small r40-attachment noprint reportcontrols');b.after(attach);
    }
-   if(!table.closest('.rc3recent')||table.dataset.r40Ready)continue;table.dataset.r40Ready='1';
-   const wrap=table.closest('.rc3recent'),rows=[...table.tBodies[0].rows];
+   if(table.dataset.r40Ready||!table.tHead||!table.tBodies.length)continue;table.dataset.r40Ready='1';
+   const wrap=table.parentElement,rows=[...table.tBodies[0].rows];
+   const ti=[...table.tHead.rows[0].cells].findIndex(c=>['النوع','نوع الحركة'].includes(c.textContent.trim()));if(ti<0)return;
    const bar=d.createElement('div');bar.className='r40-tools r40-recent-filter noprint reportcontrols';
    const q=d.createElement('input');q.type='search';q.lang='ar';q.dir='rtl';q.placeholder='تصفية الحركات المعروضة';q.setAttribute('aria-label',q.placeholder);
    const type=d.createElement('select');type.setAttribute('aria-label','نوع الحركة');const option=(label,val)=>{const o=d.createElement('option');o.textContent=label;o.value=val;type.append(o)};
-   option('كل الأنواع','');for(const t of new Set(rows.map(r=>r.cells[1]?.textContent.trim()).filter(Boolean)))option(t,t);
+   option('كل الأنواع','');for(const t of new Set(rows.map(r=>r.cells[ti]?.textContent.trim()).filter(Boolean)))option(t,t);
    const count=d.createElement('span');count.className='muted';count.setAttribute('aria-live','polite');
-   const filter=()=>{let n=0;for(const r of rows){const ok=(!type.value||r.cells[1]?.textContent.trim()===type.value)&&r.textContent.toLocaleLowerCase().includes(q.value.trim().toLocaleLowerCase());r.classList.toggle('r40-hidden',!ok);if(ok)n++;}count.textContent=n+' من '+rows.length+' حركة معروضة';};
-   q.addEventListener('input',filter);type.addEventListener('change',filter);bar.append(q,type,button(d,'إلغاء التصفية',()=>{q.value='';type.value='';filter()}),count);wrap.before(bar);filter();
+   const filter=()=>{let n=0;for(const r of rows){const ok=(!type.value||r.cells[ti]?.textContent.trim()===type.value)&&r.textContent.toLocaleLowerCase().includes(q.value.trim().toLocaleLowerCase());r.classList.toggle('r40-hidden',!ok);if(ok)n++;}count.textContent=n+' من '+rows.length+' حركة معروضة';};
+   q.addEventListener('input',filter);type.addEventListener('change',filter);bar.append(q,type,button(d,'إلغاء التصفية',()=>{q.value='';type.value='';filter()}),count);const bulk=wrap.previousElementSibling;if(bulk?.querySelector('[onclick*=r42mov]'))bulk.before(bar);else wrap.before(bar);filterTables.set(table,bar);filter();
   }
  }
  
