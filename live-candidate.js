@@ -44,7 +44,7 @@ async function rpc(method,args){
  if(['v40UploadContract','v50Upload','v65Upload','v68Upload','v750Attach'].includes(method))return (await live({action:'call',method,args,request_id:crypto.randomUUID(),revision:rev})).result;
  if(['v66DeleteFile','v68DeleteFile'].includes(method)){if(!window.confirm('إخفاء المستند الخاص من العرض؟ ستبقى النسخة مؤرشفة.'))throw Error('تم الإلغاء');args=structuredClone(args);args[0].password='CONFIRMED';return (await live({action:'call',method,args})).result;}
  if(['v750ListFiles','v756BFiles'].includes(method))return (await live({action:'call',method,args})).result;
- if(['v742Schedules','v742SaveSchedule','v742DeleteSchedule','v757ScheduleEnabled','v37EmailSettings','v37EmailSave','v37EmailTest','v746SendLive','v742SendLive','v74SendReport','v746MailProgress','v741MailLog','rc4DownloadReportsServer','rc5RecentDownloads'].includes(method)){
+ if(['faSettings','v742Schedules','v742SaveSchedule','v742DeleteSchedule','v757ScheduleEnabled','v37EmailSettings','v37EmailSave','v37EmailTest','v746SendLive','v742SendLive','v74SendReport','v746MailProgress','v741MailLog','rc4DownloadReportsServer','rc5RecentDownloads'].includes(method)){
  const r=(await live({action:'call',method,args,request_id:crypto.randomUUID(),revision:rev})).result;
  if(r?.queued)return {...r,email:args[0]?.email||'البريد المعتمد'};return r;
  }
