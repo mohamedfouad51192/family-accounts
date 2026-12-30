@@ -29,7 +29,7 @@ const css = `
 .r38-shortcuts{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
 .r38-shortcuts button{background:#285467;color:#fff;min-height:40px;white-space:nowrap;font-size:13px}
 .r38-shortcuts .r38-new{background:#176e72;color:white}
-.r38-summary{grid-column:2;min-width:0;padding:15px 18px;border:1px solid var(--r38-line);border-radius:13px;background:var(--r38-panel);margin:0 0 16px}
+.r38-summary{display:block;grid-column:2;min-width:0;padding:15px 18px;border:1px solid var(--r38-line);border-radius:13px;background:var(--r38-panel);margin:0 0 16px}
 .r38-summary h2{font-size:16px;margin-bottom:10px}
 .r38-summary .r38-meter{display:flex;height:12px;overflow:hidden;border-radius:10px;background:var(--r38-line);margin:10px 0}
 .r38-summary .r38-meter span:first-child{background:#16847c}.r38-summary .r38-meter span:last-child{background:#7995aa}
@@ -41,7 +41,13 @@ const css = `
 .fa-r38 #nav{background:#173d50;padding:11px;gap:3px;max-height:calc(100dvh - 30px);overflow-y:auto}
 .fa-r38 #nav .nav{padding:9px 12px;font-size:14px}
 .fa-r38 #view table:not(.v57table) thead th{position:sticky;top:0;z-index:1}
-.fa-r38 body>header{flex-wrap:wrap;gap:8px;padding:12px 24px}
+.fa-r38 body>header{flex-wrap:wrap;gap:10px;padding:12px 24px}
+.fa-r38 body>header>div:first-child{flex:1;min-width:245px}
+.fa-r38 body>header h1{margin:0 0 3px}
+.fa-r38 body>header>#phoneTools.toolbar{display:none!important}
+.fa-r38 body>header>#phoneTools.toolbar.r38-tools-open{display:flex!important;flex-basis:100%;order:20;margin:4px 0 0;padding:7px 0 0;border-top:1px solid #ffffff24}
+.r38-shortcuts{margin-inline-start:auto}
+.r38-shortcuts button{font-size:13px;min-height:42px;padding:9px 11px}
 }
 @media(max-width:899px){
 .fa-r38 body{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
@@ -62,6 +68,8 @@ const css = `
 .r38-bottom button[aria-current=page]{background:var(--r38-soft);color:var(--r38-accent)}
 .r38-bottom button.r38-new{color:#fff;background:#176c70}
 .fa-r38 #view .stickybar{bottom:69px}
+.fa-r38[data-r38-theme=dark] #view .m31row,.fa-r38[data-r38-theme=dark] #view .m31brief{background:var(--r38-panel)!important;color:var(--r38-text)!important}
+.fa-r38[data-r38-theme=dark] #view .m31row.m31open{background:var(--r38-hover)!important}
 .r38-summary{margin:10px}
 }
 }
@@ -86,8 +94,12 @@ function install(d){
  const header=d.querySelector('body>header');
  const shortcuts=d.createElement('div');shortcuts.className='r38-shortcuts noprint';
  const theme=()=>{const on=d.documentElement.dataset.r38Theme!=='dark';d.documentElement.dataset.r38Theme=on?'dark':'light';themeBtn.textContent=on?'الوضع الفاتح':'الوضع الليلي'};
- shortcuts.append(button(d,'＋ حركة جديدة',()=>action('entry'),'r38-new'),button(d,'مركز التقارير',()=>tool('v742MailCenter()')),button(d,'كشف أخ',()=>tool('faBook()')));
- const themeBtn=button(d,'الوضع الليلي',theme);shortcuts.append(themeBtn);header?.append(shortcuts);
+ shortcuts.append(button(d,'＋ حركة جديدة',()=>action('entry'),'r38-new'),button(d,'بحث',()=>tool('faLookup()')),button(d,'التنبيهات',()=>tool('faInbox()')),button(d,'مركز التقارير',()=>tool('v742MailCenter()')));
+ const themeBtn=button(d,'الوضع الليلي',theme);shortcuts.append(themeBtn);
+ const toolsPanel=d.getElementById('phoneTools');
+ const more=button(d,'المزيد ▾',()=>{const on=toolsPanel?.classList.toggle('r38-tools-open');more.setAttribute('aria-expanded',String(!!on))});more.setAttribute('aria-controls','phoneTools');more.setAttribute('aria-expanded','false');shortcuts.append(more);header?.append(shortcuts);
+ d.addEventListener('keydown',e=>{if(e.key==='Escape'){toolsPanel?.classList.remove('r38-tools-open');more.setAttribute('aria-expanded','false')}});
+
  const mobileTheme=button(d,'الوضع الليلي',()=>{theme();mobileTheme.textContent=themeBtn.textContent});d.getElementById('phoneTools')?.append(mobileTheme);
  const bottom=d.createElement('nav');bottom.className='r38-bottom noprint';bottom.setAttribute('aria-label','التنقل السريع');
  for(const [key,sym,label,fn] of [['home','⌂','الرئيسية',()=>action('home')],['entry','＋','حركة',()=>action('entry')],['accounts','▤','الحسابات',()=>action('accounts')],['reports','▧','التقارير',()=>tool('v742MailCenter()')],['more','☰','الأقسام',()=>{d.querySelector('#phoneBar [aria-controls=nav]')?.click();if(nav.classList.contains('phoneOpen'))nav.scrollIntoView({block:'start',behavior:'auto'})}]]){
@@ -103,8 +115,8 @@ function install(d){
  add('أقسام أخرى',orig.filter(b=>!seen.has(b)));nav.append(frag);
  }
  function sync(){
- if(!d.body.contains(nav)||!d.body.contains(view)){bottom.remove();shortcuts.remove();observer.disconnect();return}
- arrange();const active=getKey(nav.querySelector('button.nav.active')||d.createElement('button'));
+ if(!d.body.contains(nav)||!d.body.contains(view)){bottom.remove();shortcuts.remove();mobileTheme.remove();observer.disconnect();return}
+ arrange();view.querySelectorAll('#v57body input[type=number]').forEach(el=>{if(!el.inputMode)el.inputMode=el.step==='1'?'numeric':'decimal'});const active=getKey(nav.querySelector('button.nav.active')||d.createElement('button'));
  bottom.querySelectorAll('button').forEach(b=>{if(b.dataset.key===active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
  // Chart only compares the two balances already rendered by the approved dashboard.
  const previous=d.getElementById('r38-summary');
@@ -115,12 +127,12 @@ function install(d){
  const parse=x=>{if(!x)return NaN;const y=x.replace(/ج\.?\s*م\.?|EGP|[,\s\u200e\u200f]/g,'');return /^\d+(\.\d+)?$/.test(y)?Number(y):NaN};
  const x=parse(a),y=parse(b);if(!Number.isFinite(x+y)||x+y<=0){previous?.remove();return}
  const signature=a+'|'+b;if(previous?.dataset.signature===signature)return;previous?.remove();
- const box=d.createElement('section');box.id='r38-summary';box.className='r38-summary noprint';box.dataset.signature=signature;
+ const box=d.createElement('section');box.id='r38-summary';box.className='r38-summary reportcontrols noprint';box.dataset.signature=signature;
  const h=d.createElement('h2');h.textContent='توزيع السيولة والأرصدة المقيدة';
  const bar=d.createElement('div');bar.className='r38-meter';bar.setAttribute('role','img');bar.setAttribute('aria-label','السيولة '+a+'، والأرصدة المقيدة '+b);
  for(const n of [x,y]){const s=d.createElement('span');s.style.width=(n/(x+y)*100)+'%';bar.append(s)}
  const leg=d.createElement('div');leg.className='r38-legend';for(const label of ['السيولة المتاحة: '+a,'الأرصدة المقيدة: '+b]){const s=d.createElement('span');s.textContent=label;leg.append(s)}
- box.append(h,bar,leg);view.after(box);
+ box.append(h,bar,leg);const anchor=view.querySelector("#faHome");if(anchor)anchor.after(box);else view.prepend(box);
  }
  const observer=new MutationObserver(()=>sync());
  observer.observe(nav,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
